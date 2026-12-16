@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   CalendarDays,
+  Activity,
   ChartColumn,
   CircleCheckBig,
   Plus,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react'
 import {
   goalAt,
+  setTime,
   measure,
   localDay,
   longDate,
@@ -27,11 +29,13 @@ import { Stats } from './Stats'
 import { Calendar } from './Calendar'
 import { Settings } from './Settings'
 import './style.css'
+import { Analysis } from './analysis/Analysis'
 
 const nav = [
   { label: 'Hoy', title: 'Mis hábitos', icon: CircleCheckBig },
   { label: 'Calendario', title: 'Calendario', icon: CalendarDays },
   { label: 'Estadísticas', title: 'Estadísticas', icon: ChartColumn },
+  { label: 'Análisis', title: 'Análisis', icon: Activity },
 ]
 function App() {
   const user = useSession()
@@ -47,7 +51,25 @@ function Dashboard({ user }: { user: User | null }) {
   const { data, status, error, commit, newAccount, start } = useJournal(user)
   const [account, setAccount] = useState(false)
   const [today, setToday] = useState(localDay)
-  const [page, setPage] = useState(0)
+  const [page, setPage] = useState(location.hash === '#analisis' ? 3 : 0)
+  const analysis = page === 3
+  useEffect(() => {
+    const theme = document.querySelector('meta[name=theme-color]')
+    document.body.classList.toggle('analytics-mode', analysis)
+    theme?.setAttribute('content', analysis ? '#0e1116' : '#f8f9f6')
+    return () => {
+      document.body.classList.remove('analytics-mode')
+      theme?.setAttribute('content', '#f8f9f6')
+    }
+  }, [analysis])
+  useEffect(() => {
+    function navigate() {
+      setPage(location.hash === '#analisis' ? 3 : 0)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
 
   const [modal, setModal] = useState<'settings' | 'new' | Habit | null>(null)
   const [quantity, setQuantity] = useState<{ habit: Habit; day: string } | null>(null)
@@ -103,6 +125,11 @@ function Dashboard({ user }: { user: User | null }) {
     save({ version: 1, habits: habits.map((a) => (a.id === h.id ? toggle(a, day, today) : a)) })
   }
   function go(n: number) {
+    history.replaceState(
+      null,
+      '',
+      location.pathname + location.search + (n === 3 ? '#analisis' : ''),
+    )
     setPage(n)
     setReset((r) => r + 1)
     window.scrollTo(0, 0)
@@ -142,25 +169,38 @@ function Dashboard({ user }: { user: User | null }) {
         </div>
       </header>
       <main className="container">
-        <div className="heading split">
-          <div>
-            <h1>{nav[page].title}</h1>
-            <p>
-              {longDate(today)} de {today.slice(0, 4)}
-            </p>
+        {!analysis && (
+          <div className="heading split">
+            <div>
+              <h1>{nav[page].title}</h1>
+              <p>
+                {longDate(today)} de {today.slice(0, 4)}
+              </p>
+            </div>
+            <button className="primary new" onClick={() => setModal('new')}>
+              <Plus size={20} strokeWidth={2.3} />
+              Nuevo hábito
+            </button>
           </div>
-          <button className="primary new" onClick={() => setModal('new')}>
-            <Plus size={20} strokeWidth={2.3} />
-            Nuevo hábito
-          </button>
-        </div>
+        )}
         {error && (
           <p className="red" role="alert">
             {error}
           </p>
         )}
         <div key={today + '-' + reset}>
-          {page === 0 ? (
+          {analysis ? (
+            <Analysis
+              habits={habits}
+              today={today}
+              change={(target, d, time) =>
+                save({
+                  version: 1,
+                  habits: habits.map((h) => (h.id === target.id ? setTime(h, d, time) : h)),
+                })
+              }
+            />
+          ) : page === 0 ? (
             <Today {...props} create={() => setModal('new')} />
           ) : page === 1 ? (
             <Calendar {...props} />
@@ -219,7 +259,7 @@ function Dashboard({ user }: { user: User | null }) {
                 save({
                   version: 1,
                   habits: habits.flatMap((a) =>
-                    a.id === modal.id ? (h ? [{ ...h, done: a.done }] : []) : [a],
+                    a.id === modal.id ? (h ? [{ ...h, done: a.done, times: a.times }] : []) : [a],
                   ),
                 })
             }}

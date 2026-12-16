@@ -60,7 +60,7 @@ export const symbols = [
 ] as const
 export type SymbolId = (typeof symbols)[number]
 export type Goal = { target: number; unit: string }
-export type Rule = { from: string; days: number[]; goal?: Goal }
+export type Rule = { from: string; days: number[]; goal?: Goal; at?: string }
 export type Habit = {
   id: string
   name: string
@@ -69,6 +69,7 @@ export type Habit = {
   rules: Rule[]
   pausedDays?: number[]
   priorGoal?: Goal | null
+  times?: Record<string, string>
   done: Record<string, true | number>
 }
 export type Journal = { version: 1; habits: Habit[] }
@@ -118,12 +119,35 @@ export const maxAmount = 999999999
 export function validAmount(n: number) {
   return Number.isFinite(n) && n > 0 && n <= maxAmount && Number(n.toFixed(3)) === n
 }
-export function measure(h: Habit, d: string, today: string, n: number): Habit {
-  if (d > today || !canLog(h, d) || !goalAt(h, d) || (n !== 0 && !validAmount(n))) return h
+export function localTime(now = new Date()) {
+  return now.toTimeString().slice(0, 5)
+}
+export function validTime(s: unknown): s is string {
+  return typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s)
+}
+export function setTime(h: Habit, d: string, time: string): Habit {
+  if (time && (!validTime(time) || !h.done[d])) return h
+  const { times, ...rest } = h
+  const next = { ...times }
+  if (time) next[d] = time
+  else delete next[d]
+  return Object.keys(next).length ? { ...rest, times: next } : rest
+}
+// Capture the first crossing of a numerical goal. Increasing an already
+// completed quantity later in the day must not move the completion time.
+function record(h: Habit, d: string, today: string, value: number | true, clock: string) {
   const done = { ...h.done }
-  if (n === 0) delete done[d]
-  else done[d] = n
-  return { ...h, done }
+  if (value) done[d] = value
+  else delete done[d]
+  const next = { ...h, done }
+  if (!value) return setTime(next, d, '')
+  if (h.done[d] === value || (reached(h, d) && reached(next, d))) return next
+  if (d !== today) return reached(h, d) === reached(next, d) ? next : setTime(next, d, '')
+  return setTime(next, d, clock)
+}
+export function measure(h: Habit, d: string, today: string, n: number, clock = localTime()): Habit {
+  if (d > today || !canLog(h, d) || !goalAt(h, d) || (n !== 0 && !validAmount(n))) return h
+  return record(h, d, today, n, clock)
 }
 export function measuredTotals(h: Habit, dates: string[]) {
   const totals = new Map<string, number>()
@@ -139,6 +163,7 @@ export function changeRule(
   from: string,
   days: number[],
   goal: Goal | null = goalAt(h, from) ?? null,
+  at = ruleAt(h, from)?.at,
 ): Habit {
   const preserve =
     h.priorGoal === undefined &&
@@ -149,7 +174,7 @@ export function changeRule(
     ...(preserve ? { priorGoal: h.rules[0].goal ?? null } : {}),
     rules: [
       ...h.rules.filter((rule) => rule.from < from),
-      { from, days, ...(goal ? { goal } : {}) },
+      { from, days, ...(goal ? { goal } : {}), ...(at ? { at } : {}) },
     ],
   }
 }
@@ -164,12 +189,9 @@ export function restore(h: Habit, today: string) {
     pausedDays ?? h.rules.findLast((r) => r.days.length)?.days ?? daily,
   )
 }
-export function toggle(h: Habit, d: string, today: string): Habit {
+export function toggle(h: Habit, d: string, today: string, clock = localTime()): Habit {
   if (d > today || !canLog(h, d) || goalAt(h, d)) return h
-  const done = { ...h.done }
-  if (done[d]) delete done[d]
-  else done[d] = true
-  return { ...h, done }
+  return record(h, d, today, h.done[d] ? 0 : true, clock)
 }
 export function summary(habits: Habit[], dates: string[]) {
   let done = 0,
@@ -249,6 +271,7 @@ export function parseJournal(raw: string): Journal {
       h.rules.some(
         (r, i) =>
           !validDay(r.from) ||
+          (r.at !== undefined && !validTime(r.at)) ||
           (r.goal !== undefined && !validGoal(r.goal)) ||
           (i > 0 && r.from <= h.rules[i - 1].from) ||
           !Array.isArray(r.days) ||
@@ -257,6 +280,11 @@ export function parseJournal(raw: string): Journal {
       !h.done ||
       typeof h.done !== 'object' ||
       Array.isArray(h.done) ||
+      (h.times !== undefined &&
+        (!h.times ||
+          typeof h.times !== 'object' ||
+          Array.isArray(h.times) ||
+          Object.entries(h.times).some(([d, t]) => !validDay(d) || !h.done[d] || !validTime(t)))) ||
       Object.entries(h.done).some(
         ([d, v]) =>
           !validDay(d) || (goalAt(h, d) ? typeof v !== 'number' || !validAmount(v) : v !== true),

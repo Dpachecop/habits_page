@@ -211,6 +211,7 @@ export function Editor({
   const [target, setTarget] = useState(current?.goal ? String(current.goal.target) : '')
   const validGoal = !numeric || (!!unit.trim() && validAmount(Number(target)))
   const locked = !!h?.done[today]
+  const [at, setAt] = useState(current?.at ?? '')
   const [week, setWeek] = useState(current?.days.length ? current.days : daily)
   const [confirm, setConfirm] = useState<'archive' | 'delete' | null>(null)
   if (h && confirm)
@@ -247,9 +248,10 @@ export function Editor({
           save({
             ...(current?.days.join() === week.join() &&
             current?.goal?.target === goal?.target &&
-            current?.goal?.unit === goal?.unit
+            current?.goal?.unit === goal?.unit &&
+            (current?.at ?? '') === at
               ? base
-              : changeRule(base, today, week, goal)),
+              : changeRule(base, today, week, goal, at)),
             name: name.trim(),
             icon,
             color,
@@ -395,6 +397,17 @@ export function Editor({
           </div>
           {h && <small>Los cambios de frecuencia se aplican desde hoy.</small>}
         </fieldset>
+        <div className="plan-time">
+          <label className="field">
+            Hora prevista <small>(opcional)</small>
+            <input type="time" value={at} onChange={(e) => setAt(e.target.value)} />
+          </label>
+          {at && (
+            <button className="link" type="button" onClick={() => setAt('')}>
+              Quitar
+            </button>
+          )}
+        </div>
         <button className="primary" disabled={!name.trim() || !week.length || !validGoal}>
           {h ? 'Guardar cambios' : 'Crear hábito'}
         </button>

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { ArchiveRestore, Download, FileSpreadsheet, HardDrive, Upload } from 'lucide-react'
 import {
   goalAt,
+  ruleAt,
   reached,
   active,
   initial,
@@ -19,7 +20,7 @@ function download(name: string, text: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1500)
 }
 function csv(data: Journal) {
-  const lines = ['Hábito,Fecha,Valor,Meta,Unidad,Cumplido']
+  const lines = ['Hábito,Fecha,Valor,Meta,Unidad,Cumplido,Hora registrada,Hora prevista']
   for (const h of data.habits) {
     const escaped = h.name.replace(/"/g, '""').replace(/^([=+@-])/, "'$1")
     for (const d of Object.keys(h.done).sort()) {
@@ -33,6 +34,8 @@ function csv(data: Journal) {
           goal?.target ?? 1,
           '"' + unit + '"',
           reached(h, d) ? 'Sí' : 'No',
+          h.times?.[d] ?? '',
+          ruleAt(h, d)?.at ?? '',
         ].join(','),
       )
     }
@@ -60,6 +63,7 @@ export function Settings({
     (h) =>
       h.rules.length === 1 &&
       !h.rules[0].goal &&
+      !h.rules[0].at &&
       initial(h.rules[0].from).habits.some(
         (s) => s.id === h.id && s.name === h.name && s.color === h.color && s.icon === h.icon,
       ) &&

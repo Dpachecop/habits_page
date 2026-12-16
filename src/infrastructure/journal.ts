@@ -7,9 +7,10 @@ import {
   writeBatch,
   type Firestore,
 } from 'firebase/firestore'
+import { encodeDay, encodeLog, decodeLog } from './logCodec'
 import { parseJournal, type Habit, type Journal } from '../domain/model'
 
-const profile = ({ done, id, ...meta }: Habit) => JSON.stringify(meta)
+const profile = ({ done, times, id, ...meta }: Habit) => JSON.stringify(meta)
 const records = (db: Firestore, uid: string) => collection(db, 'users', uid, 'habits')
 
 export function subscribe(
@@ -29,7 +30,7 @@ export function subscribe(
         const habits = snapshot.docs
           .filter((d) => d.id !== 'journal')
           .sort((a, b) => a.get('position') - b.get('position'))
-          .map((d) => ({ ...JSON.parse(d.get('profile')), id: d.id, done: d.get('done') }))
+          .map((d) => ({ ...JSON.parse(d.get('profile')), id: d.id, ...decodeLog(d.get('done')) }))
         receive(parseJournal(JSON.stringify({ version: 1, habits })), hasPendingWrites, fromCache)
       } catch {
         fail()
@@ -47,7 +48,7 @@ export async function startJournal(db: Firestore, uid: string, first: Journal) {
     if ((await tx.get(meta)).exists()) return false
     tx.set(meta, { uid, version: 1 })
     first.habits.forEach((h, position) =>
-      tx.set(doc(ref, h.id), { profile: profile(h), done: h.done, uid, position }),
+      tx.set(doc(ref, h.id), { profile: profile(h), done: encodeLog(h), uid, position }),
     )
     return true
   })
@@ -65,14 +66,15 @@ export async function updateJournal(db: Firestore, uid: string, before: Journal,
     old.delete(h.id)
     const target = doc(ref, h.id)
     if (!current) {
-      batch.set(target, { uid, profile: profile(h), done: h.done, position })
+      batch.set(target, { uid, profile: profile(h), done: encodeLog(h), position })
       return
     }
     const patch: Record<string, unknown> = {}
     if (positions.get(h.id) !== position) patch.position = position
     if (profile(current) !== profile(h)) patch.profile = profile(h)
     for (const date of new Set([...Object.keys(current.done), ...Object.keys(h.done)])) {
-      if (current.done[date] !== h.done[date]) patch['done.' + date] = h.done[date] ?? deleteField()
+      if (current.done[date] !== h.done[date] || current.times?.[date] !== h.times?.[date])
+        patch['done.' + date] = encodeDay(h, date) ?? deleteField()
     }
     if (Object.keys(patch).length) batch.update(target, patch)
   })
