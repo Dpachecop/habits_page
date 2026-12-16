@@ -60,7 +60,21 @@ Tocá el nombre del hábito o los tres puntos de su fila. Desplazate al final de
 | --- | --- |
 | ![Mes y hábitos del día](docs/calendario.png) | ![Avance y detalle por hábito](docs/estadisticas.png) |
 
-### 5. Instalar y hacer copias
+### 5. Explorar el panel de análisis
+
+[Abrir Análisis](https://ritmo-habitos-zeta.vercel.app/#analisis) muestra el mismo registro en una vista más detallada. Elegí **Explorar ejemplo** para probarlo con datos ficticios de solo lectura. **Volver a mis datos** recupera tu vista sin cambiar ningún registro.
+
+![Panel de análisis con comparativas, días de la semana y mapa de horarios de ejemplo](docs/analisis.png)
+
+- Filtrá por hábito y elegí 7, 30, 90 días o un año. Las flechas desplazan el período. La variación en puntos porcentuales compara la tasa de cumplimiento con el período anterior de igual duración. El botón de descarga exporta las fechas, cantidades, estados y horas de la selección a CSV.
+- **Por hora → Registro** agrupa los cumplimientos según la hora local en que marcaste la casilla o llegaste a la meta. Si leíste 20 páginas a las 18 y sumaste 5 a las 21, figura la primera hora. Para corregirla, tocá la hora en **Historial**. Las marcas antiguas y las cargadas en fechas anteriores quedan sin hora hasta que la indiques.
+- **Por hora → Prevista** compara las tasas de cumplimiento y fallo según el horario opcional que elegiste en cada hábito. Cumplir después de esa hora dentro del día también cuenta. Los descansos y el día de hoy se excluyen de este cálculo.
+- Los patrones describen tu historial. Para destacar un día de la semana se requieren al menos dos fechas cerradas de ese día y otro día comparable. La recuperación cuenta cuántas veces volviste a cumplir en la siguiente fecha programada del mismo hábito después de fallar.
+- Tocá un punto del gráfico, un día de la semana, una franja del mapa o una celda de la matriz para abrir sus registros. La × del filtro vuelve al historial completo del período.
+
+![Matriz diaria con metas cumplidas, parciales, pendientes y sin marca](docs/matriz.png)
+
+### 6. Instalar y hacer copias
 
 En Safari elegí **Compartir → Agregar a inicio**. En Chrome para Android, **⋮ → Instalar aplicación**. Después de la primera carga la aplicación puede abrirse sin conexión. Para iniciar sesión por primera vez o sincronizar necesitás internet.
 
@@ -96,6 +110,7 @@ Para verificar la PWA, abrí el preview en localhost o el despliegue HTTPS, espe
 | [Dominio](src/domain/model.ts) | Fechas locales, reglas de frecuencia y cantidad, rachas y validación de copias. Independiente de React y Firebase. |
 | [Aplicación](src/application/useJournal.ts) | Ciclo de sesión, suscripciones, migración inicial y estado de sincronización. |
 | [Infraestructura](src/infrastructure) | Adaptadores de almacenamiento local y Firebase Auth/Firestore. Un documento por hábito, con actualizaciones por fecha. |
+| [Análisis](src/analysis) | Panel, historial y gráficos calculados en el dispositivo con [reglas del dominio](src/domain/analysis.ts). |
 | [Interfaz](src/main.tsx) | Vistas de React para la rutina, el calendario, estadísticas, cuenta y ajustes. |
 
 ### Probar cuentas sin tocar producción
