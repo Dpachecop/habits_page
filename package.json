@@ -12,7 +12,9 @@
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:rules": "npx -y firebase-tools@latest emulators:exec --only firestore --project demo-ritmo \"node --test tests/firestore.mjs\"",
-    "dev:emulators": "VITE_EMULATORS=true vite"
+    "dev:emulators": "VITE_EMULATORS=true vite",
+    "check:commits": "commitlint --from 14a646e --to HEAD --verbose",
+    "hooks": "git config --local core.hooksPath .githooks"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -23,6 +25,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@firebase/rules-unit-testing": "^6.0.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
