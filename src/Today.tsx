@@ -12,8 +12,8 @@ import {
   streaks,
   summary,
   type Habit,
-} from './model'
-import { Arrows, Badge, CheckButton, type Tracker } from './ui'
+} from './domain/model'
+import { Arrows, Badge, HabitName, CheckButton, type Tracker } from './ui'
 
 function Banner({ habits, today }: { habits: Habit[]; today: string }) {
   const { done, total, rate } = summary(habits, [today])
@@ -122,7 +122,7 @@ export function Today({ habits, today, edit, log, create }: Tracker & { create: 
                 aria-label={'Editar ' + h.name}
               >
                 <Badge h={h} />
-                <span>{h.name}</span>
+                <HabitName h={h} d={selected} />
               </button>
               {week.map((d) => (
                 <div

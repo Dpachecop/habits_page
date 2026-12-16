@@ -2,6 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   add,
+  measure,
+  measuredTotals,
+  goalAt,
+  daily,
+  reached,
   archive,
   restore,
   canLog,
@@ -15,7 +20,7 @@ import {
   streaks,
   summary,
   toggle,
-} from '../src/model.ts'
+} from '../src/domain/model.ts'
 
 const start = '2026-01-05'
 const habit = initial(start).habits[0]
@@ -98,4 +103,37 @@ test('no hay racha si hay días programados sin marcar entre registros previos',
   let h = toggle(habit, add(mon, -5), mon)
   h = toggle(h, mon, mon)
   assert.deepEqual(streaks(h, mon), { current: 1, best: 1 })
+})
+
+test('el avance parcial no completa el día y al superarlo solo suma una marca', () => {
+  let h = changeRule(habit, mon, daily, { target: 20, unit: 'páginas' })
+  h = measure(h, mon, mon, 12)
+  assert.equal(summary([h], [mon]).done, 0)
+  assert.equal(streaks(h, mon).best, 0)
+  h = measure(h, mon, mon, 24)
+  assert.equal(streaks(h, mon).best, 1)
+  h = measure(h, tue, tue, 3)
+  assert.equal(measuredTotals(h, week), '27 páginas')
+  assert.deepEqual(summary([h], [mon, tue]), { total: 2, done: 1, rate: 50, perfect: 1 })
+  h = measure(h, tue, tue, 0)
+  assert.equal(h.done[tue], undefined)
+})
+test('metas por fecha y unidad, cambios de tipo y restauración de copia', () => {
+  let h = toggle(habit, add(mon, -1), mon)
+  h = changeRule(h, mon, daily, { target: 10, unit: 'pasos' })
+  h = measure(h, mon, mon, 12)
+  h = changeRule(h, tue, daily, { target: 20, unit: 'km' })
+  h = measure(h, tue, tue, 0.75)
+  assert.ok(reached(h, mon))
+  assert.equal(goalAt(h, mon)?.target, 10)
+  assert.equal(measuredTotals(h, week), '12 pasos · 0,75 km')
+  assert.equal(goalAt(restore(archive(h, wed), fri), fri)?.unit, 'km')
+  assert.deepEqual(parseJournal(JSON.stringify({ version: 1, habits: [h] })).habits[0], h)
+})
+test('se rechazan cantidades fuera de rango, futuras o en descanso', () => {
+  const h = changeRule(habit, mon, [0], { target: 10, unit: 'páginas' })
+  for (const n of [-2, Infinity, NaN, 0.0001, 1000000000]) assert.equal(measure(h, mon, mon, n), h)
+  assert.equal(measure(h, tue, tue, 2), h)
+  assert.equal(measure(h, add(mon, 7), mon, 2), h)
+  assert.equal(toggle(h, mon, mon), h)
 })

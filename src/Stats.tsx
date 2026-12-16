@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChartNoAxesColumn, CheckCheck, Trophy } from 'lucide-react'
 import {
   active,
+  measuredTotals,
   add,
   cap,
   days,
@@ -15,7 +16,7 @@ import {
   shortDate,
   streaks,
   summary,
-} from './model'
+} from './domain/model'
 import { Arrows, Badge, Empty, type Tracker } from './ui'
 
 const modes = ['Semana', 'Mes', 'Año']
@@ -156,7 +157,10 @@ export function Stats({ habits, today }: Tracker) {
             <div key={h.id} className="detail">
               <div className="habit-label">
                 <Badge h={h} />
-                {h.name}
+                <span>
+                  {h.name}
+                  <small className="goal-sub">{measuredTotals(h, elapsed)}</small>
+                </span>
               </div>
               <div className="result">
                 <span>

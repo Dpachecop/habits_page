@@ -59,7 +59,8 @@ export const symbols = [
   'star',
 ] as const
 export type SymbolId = (typeof symbols)[number]
-export type Rule = { from: string; days: number[] }
+export type Goal = { target: number; unit: string }
+export type Rule = { from: string; days: number[]; goal?: Goal }
 export type Habit = {
   id: string
   name: string
@@ -67,7 +68,8 @@ export type Habit = {
   color: number
   rules: Rule[]
   pausedDays?: number[]
-  done: Record<string, true>
+  priorGoal?: Goal | null
+  done: Record<string, true | number>
 }
 export type Journal = { version: 1; habits: Habit[] }
 export const storageKey = 'ritmo.journal.v1'
@@ -102,8 +104,54 @@ export const scheduled = (h: Habit, d: string) =>
 // A user can record a past accomplishment before creating a habit. Don't create missed goals retroactively.
 export const canLog = (h: Habit, d: string) =>
   scheduled(h, d) || (d < h.rules[0].from && h.rules[0].days.includes(weekday(d)))
-export function changeRule(h: Habit, from: string, days: number[]): Habit {
-  return { ...h, rules: [...h.rules.filter((rule) => rule.from < from), { from, days }] }
+export function goalAt(h: Habit, d: string) {
+  if (h.priorGoal !== undefined && d < h.rules[0].from) return h.priorGoal ?? undefined
+  return (ruleAt(h, d) ?? h.rules[0])?.goal
+}
+export function reached(h: Habit, d: string) {
+  const value = h.done[d]
+  return (
+    value === true || (typeof value === 'number' && value >= (goalAt(h, d)?.target ?? Infinity))
+  )
+}
+export const maxAmount = 999999999
+export function validAmount(n: number) {
+  return Number.isFinite(n) && n > 0 && n <= maxAmount && Number(n.toFixed(3)) === n
+}
+export function measure(h: Habit, d: string, today: string, n: number): Habit {
+  if (d > today || !canLog(h, d) || !goalAt(h, d) || (n !== 0 && !validAmount(n))) return h
+  const done = { ...h.done }
+  if (n === 0) delete done[d]
+  else done[d] = n
+  return { ...h, done }
+}
+export function measuredTotals(h: Habit, dates: string[]) {
+  const totals = new Map<string, number>()
+  for (const d of dates) {
+    const v = h.done[d],
+      goal = goalAt(h, d)
+    if (goal && typeof v === 'number') totals.set(goal.unit, (totals.get(goal.unit) ?? 0) + v)
+  }
+  return [...totals].map(([unit, n]) => n.toLocaleString('es-CO') + ' ' + unit).join(' · ')
+}
+export function changeRule(
+  h: Habit,
+  from: string,
+  days: number[],
+  goal: Goal | null = goalAt(h, from) ?? null,
+): Habit {
+  const preserve =
+    h.priorGoal === undefined &&
+    h.rules[0]?.from === from &&
+    Object.keys(h.done).some((d) => d < from)
+  return {
+    ...h,
+    ...(preserve ? { priorGoal: h.rules[0].goal ?? null } : {}),
+    rules: [
+      ...h.rules.filter((rule) => rule.from < from),
+      { from, days, ...(goal ? { goal } : {}) },
+    ],
+  }
 }
 export function archive(h: Habit, today: string) {
   return { ...changeRule(h, today, []), pausedDays: ruleAt(h, today)?.days ?? daily }
@@ -117,7 +165,7 @@ export function restore(h: Habit, today: string) {
   )
 }
 export function toggle(h: Habit, d: string, today: string): Habit {
-  if (d > today || !canLog(h, d)) return h
+  if (d > today || !canLog(h, d) || goalAt(h, d)) return h
   const done = { ...h.done }
   if (done[d]) delete done[d]
   else done[d] = true
@@ -132,7 +180,7 @@ export function summary(habits: Habit[], dates: string[]) {
       checked = 0
     for (const h of habits) {
       if (scheduled(h, d)) count++
-      if (h.done[d]) checked++
+      if (reached(h, d)) checked++
     }
     total += count
     done += checked
@@ -148,7 +196,7 @@ export function streaks(h: Habit, today: string) {
     .sort()
   if (!logged.length) return { current, best }
   for (let d = logged[0]; d <= today; d = add(d, 1)) {
-    if (h.done[d]) best = Math.max(best, ++current)
+    if (reached(h, d)) best = Math.max(best, ++current)
     else if (d !== today && canLog(h, d)) current = 0
   }
   return { current, best }
@@ -161,6 +209,15 @@ function validDay(d: unknown): d is string {
     d <= '2200-12-31' &&
     Number.isFinite(+date(d)) &&
     key(date(d)) === d
+  )
+}
+function validGoal(goal: Goal) {
+  return (
+    !!goal &&
+    validAmount(goal.target) &&
+    typeof goal.unit === 'string' &&
+    !!goal.unit.trim() &&
+    goal.unit.length <= 24
   )
 }
 export function parseJournal(raw: string): Journal {
@@ -184,11 +241,13 @@ export function parseJournal(raw: string): Journal {
         (!Array.isArray(h.pausedDays) ||
           !h.pausedDays.length ||
           h.pausedDays.some((d) => !daily.includes(d)))) ||
+      (h.priorGoal != null && !validGoal(h.priorGoal)) ||
       !Array.isArray(h.rules) ||
       !h.rules.length ||
       h.rules.some(
         (r, i) =>
           !validDay(r.from) ||
+          (r.goal !== undefined && !validGoal(r.goal)) ||
           (i > 0 && r.from <= h.rules[i - 1].from) ||
           !Array.isArray(r.days) ||
           r.days.some((day) => !daily.includes(day)),
@@ -196,7 +255,10 @@ export function parseJournal(raw: string): Journal {
       !h.done ||
       typeof h.done !== 'object' ||
       Array.isArray(h.done) ||
-      Object.entries(h.done).some(([d, v]) => !validDay(d) || v !== true)
+      Object.entries(h.done).some(
+        ([d, v]) =>
+          !validDay(d) || (goalAt(h, d) ? typeof v !== 'number' || !validAmount(v) : v !== true),
+      )
     )
       throw Error()
     ids.add(h.id)

@@ -32,6 +32,10 @@ import {
 import {
   active,
   archive,
+  goalAt,
+  reached,
+  validAmount,
+  maxAmount,
   changeRule,
   daily,
   days,
@@ -40,7 +44,7 @@ import {
   symbols,
   type Habit,
   type SymbolId,
-} from './model'
+} from './domain/model'
 
 const icons: Record<SymbolId, [LucideIcon, string]> = {
   water: [Droplet, 'Agua'],
@@ -84,7 +88,28 @@ export function CheckButton({
   today: string
   onLog: () => void
 }) {
-  const done = !!h.done[d]
+  const done = reached(h, d)
+  const goal = goalAt(h, d)
+  if (goal) {
+    const value = Number(h.done[d] || 0)
+    const label =
+      h.name + ', ' + longDate(d) + ': ' + value + ' de ' + goal.target + ' ' + goal.unit
+    return (
+      <button
+        className="amount"
+        aria-label={label}
+        title={label}
+        disabled={d > today}
+        data-done={done}
+        onClick={onLog}
+      >
+        <span>{d > today ? '–' : value.toLocaleString('es-CO')}</span>
+        <div className="meter">
+          <i style={{ width: Math.min((value / goal.target) * 100, 100) + '%' }} />
+        </div>
+      </button>
+    )
+  }
   return (
     <button
       className="check"
@@ -95,6 +120,19 @@ export function CheckButton({
     >
       <span>{done && <Check size={17} strokeWidth={3} />}</span>
     </button>
+  )
+}
+export function HabitName({ h, d }: { h: Habit; d: string }) {
+  const goal = goalAt(h, d)
+  return (
+    <span>
+      {h.name}
+      {goal && (
+        <small className="goal-sub">
+          {goal.target.toLocaleString('es-CO')} {goal.unit}
+        </small>
+      )}
+    </span>
   )
 }
 export function Arrows({
@@ -168,6 +206,11 @@ export function Editor({
   const [icon, setIcon] = useState<SymbolId>(h?.icon ?? 'goal')
   const [color, setColor] = useState(h?.color ?? 2)
   const current = h && ruleAt(h, today)
+  const [numeric, setNumeric] = useState(!!current?.goal)
+  const [unit, setUnit] = useState(current?.goal?.unit ?? '')
+  const [target, setTarget] = useState(current?.goal ? String(current.goal.target) : '')
+  const validGoal = !numeric || (!!unit.trim() && validAmount(Number(target)))
+  const locked = !!h?.done[today]
   const [week, setWeek] = useState(current?.days.length ? current.days : daily)
   const [confirm, setConfirm] = useState<'archive' | 'delete' | null>(null)
   if (h && confirm)
@@ -198,10 +241,15 @@ export function Editor({
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (!name.trim() || !week.length) return
+          if (!name.trim() || !week.length || !validGoal) return
+          const goal = numeric ? { target: Number(target), unit: unit.trim() } : null
           const base = h || { id: crypto.randomUUID(), rules: [], done: {}, name, icon, color }
           save({
-            ...(current?.days.join() === week.join() ? base : changeRule(base, today, week)),
+            ...(current?.days.join() === week.join() &&
+            current?.goal?.target === goal?.target &&
+            current?.goal?.unit === goal?.unit
+              ? base
+              : changeRule(base, today, week, goal)),
             name: name.trim(),
             icon,
             color,
@@ -222,6 +270,63 @@ export function Editor({
             />
           </div>
         </label>
+        <fieldset>
+          <legend>Tipo de registro</legend>
+          <div className="segments">
+            <button
+              type="button"
+              disabled={locked}
+              aria-pressed={!numeric}
+              onClick={() => setNumeric(false)}
+            >
+              Sí o no
+            </button>
+            <button
+              type="button"
+              disabled={locked}
+              aria-pressed={numeric}
+              onClick={() => setNumeric(true)}
+            >
+              Cantidad
+            </button>
+          </div>
+          {numeric && (
+            <div className="goal-fields">
+              <label className="field">
+                Meta diaria
+                <input
+                  type="number"
+                  required
+                  inputMode="decimal"
+                  min="0.001"
+                  max={maxAmount}
+                  step="0.001"
+                  placeholder="20"
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                />
+              </label>
+              <label className="field">
+                Unidad
+                <input
+                  required
+                  readOnly={locked}
+                  maxLength={24}
+                  placeholder="páginas, pasos…"
+                  list="units"
+                  value={unit}
+                  onChange={(e) => setUnit(e.target.value)}
+                />
+              </label>
+              <datalist id="units">
+                {['páginas', 'pasos', 'minutos', 'vasos', 'km', 'litros', 'horas'].map((u) => (
+                  <option key={u} value={u} />
+                ))}
+              </datalist>
+            </div>
+          )}
+          {locked && <small>Para cambiar el tipo o la unidad, borrá antes la marca de hoy.</small>}
+        </fieldset>
         <fieldset>
           <legend>Ícono</legend>
           <div className="iconGrid">
@@ -290,7 +395,7 @@ export function Editor({
           </div>
           {h && <small>Los cambios de frecuencia se aplican desde hoy.</small>}
         </fieldset>
-        <button className="primary" disabled={!name.trim() || !week.length}>
+        <button className="primary" disabled={!name.trim() || !week.length || !validGoal}>
           {h ? 'Guardar cambios' : 'Crear hábito'}
         </button>
         {h && (

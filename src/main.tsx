@@ -10,6 +10,8 @@ import {
 } from 'lucide-react'
 import {
   initial,
+  goalAt,
+  measure,
   localDay,
   longDate,
   parseJournal,
@@ -17,7 +19,8 @@ import {
   toggle,
   type Habit,
   type Journal,
-} from './model'
+} from './domain/model'
+import { Quantity } from './Quantity'
 import { Editor } from './ui'
 import { Today } from './Today'
 import { Stats } from './Stats'
@@ -46,9 +49,13 @@ function App() {
   const [page, setPage] = useState(0)
   const [data, setData] = useState(load)
   const [modal, setModal] = useState<'settings' | 'new' | Habit | null>(null)
+  const [quantity, setQuantity] = useState<{ habit: Habit; day: string } | null>(null)
   const [error, setError] = useState('')
   const [reset, setReset] = useState(0)
-  const close = () => setModal(null)
+  const close = () => {
+    setModal(null)
+    setQuantity(null)
+  }
   useEffect(() => {
     function refresh() {
       setToday(localDay())
@@ -91,6 +98,10 @@ function App() {
   }
   function log(h: Habit, day: string) {
     if (navigator.storage?.persist) void navigator.storage.persist().catch(() => false)
+    if (goalAt(h, day)) {
+      setQuantity({ habit: h, day })
+      return
+    }
     save({ version: 1, habits: habits.map((a) => (a.id === h.id ? toggle(a, day, today) : a)) })
   }
   function go(n: number) {
@@ -162,6 +173,20 @@ function App() {
           </button>
         </footer>
       </main>
+      {quantity && (
+        <Quantity
+          {...quantity}
+          close={close}
+          save={(n) =>
+            save({
+              version: 1,
+              habits: habits.map((h) =>
+                h.id === quantity.habit.id ? measure(h, quantity.day, today, n) : h,
+              ),
+            })
+          }
+        />
+      )}
       {modal === 'settings' ? (
         <Settings
           data={data}

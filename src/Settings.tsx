@@ -1,6 +1,14 @@
 import { useRef, useState } from 'react'
 import { ArchiveRestore, Download, FileSpreadsheet, HardDrive, Upload } from 'lucide-react'
-import { active, initial, restore, parseJournal, type Journal } from './model'
+import {
+  goalAt,
+  reached,
+  active,
+  initial,
+  restore,
+  parseJournal,
+  type Journal,
+} from './domain/model'
 import { Badge, Modal } from './ui'
 
 function download(name: string, text: string, type: string) {
@@ -11,10 +19,23 @@ function download(name: string, text: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1500)
 }
 function csv(data: Journal) {
-  const lines = ['Hábito,Fecha de cumplimiento']
+  const lines = ['Hábito,Fecha,Valor,Meta,Unidad,Cumplido']
   for (const h of data.habits) {
     const escaped = h.name.replace(/"/g, '""').replace(/^([=+@-])/, "'$1")
-    for (const d of Object.keys(h.done).sort()) lines.push('"' + escaped + '",' + d)
+    for (const d of Object.keys(h.done).sort()) {
+      const goal = goalAt(h, d)
+      const unit = goal?.unit.replace(/"/g, '""').replace(/^([=+@-])/, "'$1") || ''
+      lines.push(
+        [
+          '"' + escaped + '"',
+          d,
+          Number(h.done[d]),
+          goal?.target ?? 1,
+          '"' + unit + '"',
+          reached(h, d) ? 'Sí' : 'No',
+        ].join(','),
+      )
+    }
   }
   return '\uFEFF' + lines.join('\r\n')
 }
@@ -36,6 +57,7 @@ export function Settings({
   const starters = data.habits.filter(
     (h) =>
       h.rules.length === 1 &&
+      !h.rules[0].goal &&
       initial(h.rules[0].from).habits.some(
         (s) => s.id === h.id && s.name === h.name && s.color === h.color && s.icon === h.icon,
       ) &&

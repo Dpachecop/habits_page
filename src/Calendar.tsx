@@ -13,8 +13,8 @@ import {
   shiftMonth,
   summary,
   weekday,
-} from './model'
-import { Arrows, Badge, CheckButton, Empty, type Tracker } from './ui'
+} from './domain/model'
+import { Arrows, Badge, HabitName, CheckButton, Empty, type Tracker } from './ui'
 
 export function Calendar({ habits, today, log, edit }: Tracker) {
   const [day, setDay] = useState(today)
@@ -102,7 +102,7 @@ export function Calendar({ habits, today, log, edit }: Tracker) {
           <div key={h.id} className="split entry">
             <button className="habit-label" onClick={() => edit(h)}>
               <Badge h={h} />
-              {h.name}
+              <HabitName h={h} d={day} />
             </button>
             <CheckButton h={h} d={day} today={today} onLog={() => log(h, day)} />
           </div>

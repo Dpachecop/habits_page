@@ -1394,3 +1394,101 @@ details p {
     font-size: 12px;
   }
 }
+.goal-fields {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.field input {
+  margin-top: 6px;
+}
+.fieldLine input {
+  margin-top: 0;
+}
+.goal-sub {
+  display: block;
+  font-size: 12px;
+  font-weight: 480;
+  margin-top: 2px;
+}
+.amount {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--green);
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.amount span {
+  font-weight: 660;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.amount:disabled {
+  color: var(--muted);
+  opacity: 0.55;
+}
+.amount[data-done='true'] span:before {
+  content: '✓ ';
+}
+.meter {
+  display: block;
+  overflow: hidden;
+  height: 7px;
+  border-radius: 6px;
+  background: #e3e9e3;
+  margin-top: 10px;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green2);
+}
+.amount .meter {
+  width: 72%;
+  max-width: 46px;
+  height: 5px;
+  margin-top: 0;
+}
+.entry .amount {
+  width: 62px;
+  flex-shrink: 0;
+}
+.quick {
+  display: flex;
+  gap: 6px;
+}
+.quick button {
+  border-radius: 10px;
+  background: var(--light);
+  color: var(--green);
+  padding: 11px 7px;
+  font-size: 14px;
+  flex: auto;
+}
+.modal h2 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 740px) {
+  .cell.selected:has(.amount) {
+    width: 61px;
+  }
+  .amount {
+    font-size: 12px;
+  }
+  .amount .meter {
+    width: 85%;
+  }
+  .cell.selected:has(.amount) ~ .streak:not(.lit) {
+    display: none;
+  }
+}
