@@ -1,5 +1,7 @@
 # Ritmo 🌿
 
+[**Abrir Ritmo en Vercel**](https://ritmo-habitos-zeta.vercel.app/)
+
 Agenda personal de hábitos, en español y sin registro. Funciona en escritorio y móvil, incluso sin conexión después de la primera carga.
 
 ## Uso
@@ -40,5 +42,18 @@ El modo de desarrollo no instala el service worker. Para probarlo, abrí el prev
 - `tests/ritmo.test.ts` cubre las reglas del registro. Usá `npx prettier --check src tests` para revisar el formato.
 
 ## Despliegue
+
+La primera publicación se realizó directamente en el proyecto `ritmo-habitos` del equipo `dpachper-3508`. Para volver a publicar desde el repositorio, con una cuenta que tenga acceso al proyecto, ejecutá estos comandos desde la raíz después de probar los cambios de `main`.
+
+```sh
+npm ci
+npm test
+npm run build
+npx vercel login
+npx vercel link --scope dpachper-3508 --project ritmo-habitos
+npx vercel --prod
+```
+
+Para automatizar la publicación, vinculá tu cuenta de GitHub en la configuración de autenticación de Vercel. En el proyecto existente, abrí **Settings → Git**, conectá `Dpachecop/habits_page` y verificá que la rama de producción sea `main`. Hasta que se conecte, los cambios en GitHub no se publican solos.
 
 En Vercel, usá el preset Vite, la raíz del repositorio y la rama `main`. El build `npm run build` genera `dist/`. El archivo `vercel.json` configura las cabeceras. Conservá el dominio estable entre versiones para que el navegador encuentre los datos.
