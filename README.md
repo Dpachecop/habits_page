@@ -1,49 +1,137 @@
 # Ritmo 🌿
 
-[**Abrir Ritmo en Vercel**](https://ritmo-habitos-zeta.vercel.app/)
+[**Abrir Ritmo en Vercel**](https://ritmo-habitos-zeta.vercel.app/) · [Guía de uso](#guía-de-uso) · [Desarrollo](#desarrollo) · [Firebase](#configurar-firebase)
 
-Agenda personal de hábitos, en español y sin registro. Funciona en escritorio y móvil, incluso sin conexión después de la primera carga.
+Un registro personal de hábitos para escritorio y celular. Podés marcar una tarea o anotar cuánto hiciste, desde páginas leídas hasta kilómetros recorridos.
 
-## Uso
+> Las capturas muestran datos de ejemplo en el entorno de desarrollo con emuladores. Si no aparece **Iniciar sesión**, esa versión funciona en modo local. En ese caso los datos solo están en el navegador donde los registraste.
 
-- **Hoy** muestra tu semana de lunes a domingo. Marcá una casilla para completar o desmarcar un hábito. En el celular, elegí el día arriba de la lista.
-- Con **Nuevo hábito** elegís nombre, ícono, color y días. Tocá un nombre para editar, archivar o eliminar. En Ajustes podés quitar las sugerencias sin registros y restaurar hábitos archivados.
-- En **Calendario** podés ver el mes, filtrar por hábito y corregir fechas. Las fechas futuras se bloquean. Podés cargar cumplimientos previos a la creación sin generar faltas retroactivas.
-- **Estadísticas** compara las marcas con las metas de la semana, mes o año hasta hoy. Un día perfecto requiere al menos una meta y todas completadas. Las rachas ignoran descansos y dan tiempo hasta medianoche para cumplir la meta de hoy.
-- La fecha se toma del reloj local del dispositivo. Las modificaciones de frecuencia cuentan desde el día del cambio. Se conservan las marcas ya realizadas.
+![Semana de ejemplo con casillas, cantidades, barras de avance y rachas](docs/hoy.png)
 
-## Datos personales
+## Guía de uso
 
-Los hábitos quedan en el almacenamiento local de **ese navegador y dominio** bajo la clave `ritmo.journal.v1`. No se transmiten al servidor. No hay cuenta ni sincronización automática. Usá el mismo enlace de producción y evitá la navegación privada.
+### 1. Guardar tus datos y abrirlos en otro dispositivo
 
-En **Ajustes → Guardar copia de seguridad** descargá un JSON periódicamente y antes de cambiar de equipo, instalar la app o limpiar el navegador. **Restaurar desde archivo** valida la estructura y pide confirmación antes de reemplazar los datos. El CSV es para análisis en hojas de cálculo. Las copias contienen información personal y deben guardarse fuera del repositorio.
+- **Como invitado**, los registros quedan en el navegador actual. Cualquier persona con acceso al mismo perfil de navegador puede verlos. Antes de cambiar de dispositivo, elegí **Ajustes → Guardar copia de seguridad**. Para trasladarlos, abrí el mismo enlace en el otro equipo y usá **Ajustes → Restaurar desde archivo**. Restaurar reemplaza los registros del destino.
+- **Con Firebase configurado**, elegí **Iniciar sesión → Crear cuenta**. Usá un correo al que tengas acceso y una contraseña de al menos ocho caracteres. Si ya tenés cuenta, iniciá sesión directamente. **Olvidé mi contraseña** permite solicitar un enlace por correo.
+- Para la primera conexión, empezá en el navegador donde ya tenés tus hábitos. Hacé una copia y elegí **Pasar mis hábitos a la cuenta** solo si son tuyos. Después de confirmar la escritura, Ritmo retira los datos importados del modo invitado. También podés empezar con sugerencias o de cero. Una cuenta existente abre sus propios registros sin mezclar los del invitado.
+- En otro dispositivo abrí la web, ingresá con el mismo correo y contraseña y comprobá el estado desde tu inicial. Si dice **Cambios pendientes**, esperá a que vuelva la conexión. Si editás la misma casilla en dos dispositivos, prevalece la última escritura que reciba el servidor.
+- La sesión persiste al cerrar y volver a abrir el navegador, salvo que se borre el almacenamiento, se revoque el acceso o se use una sesión privada. En equipos compartidos, evitá guardar datos locales. Tocá **tu inicial → Cerrar sesión** antes de salir. Cerrar una sesión no desconecta los demás dispositivos.
 
-Para tener un acceso directo, en Safari usá Compartir → Agregar a inicio. En Chrome para Android elegí Instalar aplicación desde el menú. Si el sistema abre una sesión separada, restaurá la copia allí.
+![Inicio de sesión con correo y contraseña](docs/sesion.png)
+
+### 2. Crear y marcar hábitos
+
+En **Nuevo hábito** escribí el nombre, elegí el tipo, el ícono, el color y los días. También podés tocar el nombre de una sugerencia para convertirla en tu propia meta.
+
+| Tipo | Ejemplo | Cómo registrarlo |
+| --- | --- | --- |
+| Sí o no | Meditar | Tocá la casilla para marcarla o desmarcarla. |
+| Cantidad | Leer 20 páginas | Tocá el número del día, escribí 12 y guardá. Si después leés otras 8, ingresá 20 como total o usá **Completar meta**. |
+| Cantidad | Caminar 8000 pasos | Escribí el total sin separador de miles. Un valor de 8340 cuenta como un día cumplido. |
+| Cantidad | Correr 2,5 km | Podés registrar hasta tres decimales y elegir tu propia unidad. |
+
+El registro de pasos es manual. Una barra parcial cuenta como avance. La marca de cumplimiento y la racha se activan al alcanzar o superar la meta. Para corregir un valor, volvé a tocarlo y guardá el nuevo total. Para quitarlo, elegí **Borrar registro del día**.
+
+| Crear una meta | Anotar el progreso |
+| --- | --- |
+| ![Formulario de cantidad](docs/meta.png) | ![Registro de 12 páginas](docs/registro.png) |
+
+### 3. Cambiar, archivar o eliminar
+
+Tocá el nombre del hábito o los tres puntos de su fila. Desplazate al final del formulario si hace falta.
+
+- **Guardar cambios** conserva el historial. Cambiar el objetivo o los días rige desde hoy. Para cambiar de unidad o tipo, quitá primero el registro de hoy.
+- **Archivar** retira el hábito de la rutina. Recuperalo en **Ajustes → Hábitos archivados → Restaurar**.
+- **Eliminar → Eliminar** borra el hábito y todo su historial. En una cuenta sincronizada el cambio llega a los otros dispositivos. Para borrar un hábito archivado podés restaurarlo primero.
+- **Ajustes → Quitar sugerencias sin registros** limpia las sugerencias intactas.
+
+| Opciones del hábito | Confirmación de borrado |
+| --- | --- |
+| ![Editar y archivar](docs/editar.png) | ![Confirmar eliminación](docs/eliminar.png) |
+
+### 4. Revisar tu progreso
+
+**Calendario** permite filtrar por hábito y corregir días anteriores. Las fechas futuras están bloqueadas. Si registrás algo anterior a la creación del hábito, solo se agregan las fechas que marques.
+
+**Estadísticas** muestra porcentajes, días perfectos, cantidades acumuladas por unidad, rachas y récords. Elegí semana, mes o año. Tocá una barra para ver su detalle. Las rachas ignoran los descansos y dan tiempo hasta medianoche para completar el día actual según el reloj del dispositivo.
+
+| Calendario | Estadísticas |
+| --- | --- |
+| ![Mes y hábitos del día](docs/calendario.png) | ![Avance y detalle por hábito](docs/estadisticas.png) |
+
+### 5. Instalar y hacer copias
+
+En Safari elegí **Compartir → Agregar a inicio**. En Chrome para Android, **⋮ → Instalar aplicación**. Después de la primera carga la aplicación puede abrirse sin conexión. Para iniciar sesión por primera vez o sincronizar necesitás internet.
+
+<img src="docs/movil.png" width="320" alt="Ritmo en un teléfono con el viernes seleccionado" />
+
+En **Ajustes** descargá el JSON para restaurar todos tus datos o un CSV para analizarlos en una hoja de cálculo. Guardá las copias fuera del repositorio. La navegación privada y la limpieza del navegador pueden eliminar datos locales.
 
 ## Desarrollo
 
-React, TypeScript, Vite y Workbox mediante vite-plugin-pwa. Fuentes locales e íconos de Lucide. Recomendado Node.js 24 con npm. No hace falta configurar secretos para usar la app.
+Node.js 24 y npm. React, TypeScript, Vite y Workbox. El modo local funciona sin credenciales.
 
 ```sh
 npm ci
+npm run hooks
 npm run dev
 ```
 
+El equipo trabaja con una rama por funcionalidad. Usá nombres como `feat/metas-medibles`, `fix/registro-diario` o `docs/guia-de-uso`. El hook de Git valida cada mensaje con [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/). Ejemplo válido — `feat(habits): agrega una meta diaria de lectura`. No reescribas el historial publicado. El control abarca los commits posteriores a la versión original `14a646e`.
+
 ```sh
+npm run check:commits
 npm test
 npm run build
 npm run preview
 ```
 
-El modo de desarrollo no instala el service worker. Para probarlo, abrí el preview en localhost o la versión publicada por HTTPS. Esperá la primera carga, desconectá la red y recargá.
+Para verificar la PWA, abrí el preview en localhost o el despliegue HTTPS, esperá la primera carga y recargá sin conexión. El servidor de desarrollo no instala el service worker.
 
-- `src/model.ts` contiene fechas, reglas, rachas, resúmenes y validación de copias. Antes de cambiar el formato, agregá una migración y probá la restauración de datos anteriores.
-- `src/main.tsx` maneja navegación y almacenamiento. Las vistas están separadas en `Today`, `Calendar`, `Stats` y `Settings`.
-- `tests/ritmo.test.ts` cubre las reglas del registro. Usá `npx prettier --check src tests` para revisar el formato.
+### Arquitectura
 
-## Despliegue
+| Capa | Responsabilidad |
+| --- | --- |
+| [Dominio](src/domain/model.ts) | Fechas locales, reglas de frecuencia y cantidad, rachas y validación de copias. Independiente de React y Firebase. |
+| [Aplicación](src/application/useJournal.ts) | Ciclo de sesión, suscripciones, migración inicial y estado de sincronización. |
+| [Infraestructura](src/infrastructure) | Adaptadores de almacenamiento local y Firebase Auth/Firestore. Un documento por hábito, con actualizaciones por fecha. |
+| [Interfaz](src/main.tsx) | Vistas de React para la rutina, el calendario, estadísticas, cuenta y ajustes. |
 
-La primera publicación se realizó directamente en el proyecto `ritmo-habitos` del equipo `dpachper-3508`. Para volver a publicar desde el repositorio, con una cuenta que tenga acceso al proyecto, ejecutá estos comandos desde la raíz después de probar los cambios de `main`.
+### Probar cuentas sin tocar producción
+
+Con Node 24 y Java 21 o superior, iniciá los emuladores en una terminal. El prefijo `demo-` evita usar un proyecto real.
+
+```sh
+npx -y firebase-tools@latest emulators:start --only auth,firestore --project demo-ritmo
+```
+
+En otra terminal ejecutá `npm run dev:emulators`. Con dos perfiles de navegador probá crear una cuenta, importar hábitos, recargar, marcar desde el segundo perfil y cerrar sesión. Verificá con otra cuenta que no aparezca el primer historial. Para probar las reglas en un emulador aislado, detené los emuladores y ejecutá `npm run test:rules`.
+
+## Configurar Firebase
+
+Usá únicamente un proyecto propio de **Firebase Spark**, sin cuenta de facturación vinculada. Para este proyecto se eligieron Authentication con correo y contraseña y Firestore **Standard**, base `(default)` en `us-central1`. Si la consola requiere vincular facturación, detené la configuración. No hacen falta Cloud Functions, App Hosting, SMS ni almacenamiento de archivos.
+
+1. Registrá una aplicación web en un proyecto nuevo y exclusivo para Ritmo. Habilitá correo y contraseña en Authentication y creá la base de datos en modo producción.
+2. Revisá [las reglas](firestore.rules) y publicalas desde la raíz del repositorio con una cuenta autorizada. El comando reemplaza la configuración de reglas e índices del proyecto elegido. Usalo solo con el proyecto exclusivo.
+3. Obtené los valores públicos de la app web en **Configuración del proyecto → Tus apps**. Copiá `.env.example` como `.env.local` para desarrollo. En Vercel, cargá los mismos nombres en **Settings → Environment Variables** y volvé a desplegar.
+
+```sh
+npx -y firebase-tools@latest login
+npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes --project ID_DEL_PROYECTO
+```
+
+| Variable | Campo público en la configuración web |
+| --- | --- |
+| `VITE_FIREBASE_PROJECT_ID` | `projectId` |
+| `VITE_FIREBASE_APP_ID` | `appId` |
+| `VITE_FIREBASE_API_KEY` | `apiKey` |
+
+Todo valor con prefijo `VITE_` queda visible en el cliente. Nunca uses claves administrativas ni tokens de acceso en estos campos. Firebase identifica al usuario con un UID. Las reglas limitan lectura y escritura a `users/{uid}/habits` del titular. El documento `journal` distingue una cuenta vacía de una cuenta sin inicializar. Revisá las reglas antes de ampliar el acceso a la aplicación.
+
+## Publicar en Vercel
+
+Usá el proyecto existente `ritmo-habitos` del equipo `dpachper-3508` en **Hobby**, sin prestaciones de pago. El dominio estable conserva el acceso de los invitados a sus registros locales. El preset es Vite, la rama es `main` y la salida es `dist/`.
 
 ```sh
 npm ci
@@ -54,6 +142,4 @@ npx vercel link --scope dpachper-3508 --project ritmo-habitos
 npx vercel --prod
 ```
 
-Para automatizar la publicación, vinculá tu cuenta de GitHub en la configuración de autenticación de Vercel. En el proyecto existente, abrí **Settings → Git**, conectá `Dpachecop/habits_page` y verificá que la rama de producción sea `main`. Hasta que se conecte, los cambios en GitHub no se publican solos.
-
-En Vercel, usá el preset Vite, la raíz del repositorio y la rama `main`. El build `npm run build` genera `dist/`. El archivo `vercel.json` configura las cabeceras. Conservá el dominio estable entre versiones para que el navegador encuentre los datos.
+La publicación inicial fue directa. Para automatizarla, vinculá GitHub a tu cuenta de Vercel y conectá `Dpachecop/habits_page` en **Settings → Git** del proyecto existente. Mientras esa integración no esté conectada, subir a GitHub no actualiza la web.
