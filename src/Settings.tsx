@@ -40,11 +40,13 @@ function csv(data: Journal) {
   return '\uFEFF' + lines.join('\r\n')
 }
 export function Settings({
+  synced,
   data,
   today,
   close,
   save,
 }: {
+  synced: boolean
   data: Journal
   today: string
   close: () => void
@@ -68,8 +70,10 @@ export function Settings({
     return (
       <Modal title="Restaurar copia" close={close}>
         <p>
-          Se reemplazará tu registro de este navegador por la copia con {pending.habits.length}{' '}
-          hábitos. Guardá una copia de tus datos actuales antes de continuar.
+          Se reemplazará tu registro{' '}
+          {synced ? 'de la cuenta en todos tus dispositivos' : 'de este navegador'} por la copia con{' '}
+          {pending.habits.length} hábitos. Guardá una copia de tus datos actuales antes de
+          continuar.
         </p>
         <div className="split">
           <button className="secondary" onClick={() => setPending(null)}>
@@ -86,11 +90,20 @@ export function Settings({
       <div className="notice">
         <HardDrive size={22} />
         <div>
-          <b>Guardado en este navegador</b>
-          <p>
-            Los datos se guardan en este dispositivo. Descargá una copia antes de limpiar el
-            navegador o para continuar en otro equipo.
-          </p>
+          {synced ? (
+            <>
+              <b>Guardado en tu cuenta</b>
+              <p>Usá el mismo correo para abrir tu registro desde otro dispositivo.</p>
+            </>
+          ) : (
+            <>
+              <b>Guardado en este navegador</b>
+              <p>
+                Los datos se guardan en este dispositivo. Descargá una copia antes de limpiar el
+                navegador o para continuar en otro equipo.
+              </p>
+            </>
+          )}
         </div>
       </div>
       <div className="buttons">

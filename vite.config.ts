@@ -4,6 +4,18 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
   base: './',
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'firestore', test: /node_modules\/@firebase\/firestore/, priority: 2 },
+            { name: 'firebase', test: /node_modules\/(@firebase|firebase)\//, priority: 1 },
+          ],
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({

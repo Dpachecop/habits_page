@@ -9,17 +9,17 @@ import {
   Settings as Gear,
 } from 'lucide-react'
 import {
-  initial,
   goalAt,
   measure,
   localDay,
   longDate,
-  parseJournal,
-  storageKey,
   toggle,
   type Habit,
   type Journal,
 } from './domain/model'
+import type { User } from 'firebase/auth'
+import { Account, AccountButton, Login, Welcome } from './Account'
+import { useSession, useJournal } from './application/useJournal'
 import { Quantity } from './Quantity'
 import { Editor } from './ui'
 import { Today } from './Today'
@@ -33,24 +33,25 @@ const nav = [
   { label: 'Calendario', title: 'Calendario', icon: CalendarDays },
   { label: 'Estadísticas', title: 'Estadísticas', icon: ChartColumn },
 ]
-function load() {
-  try {
-    const raw = localStorage.getItem(storageKey)
-    if (raw) return parseJournal(raw)
-    const data = initial(localDay())
-    localStorage.setItem(storageKey, JSON.stringify(data))
-    return data
-  } catch {
-    return null
-  }
-}
 function App() {
+  const user = useSession()
+  if (user === undefined)
+    return (
+      <div className="welcome">
+        <p>Iniciando Ritmo…</p>
+      </div>
+    )
+  return <Dashboard key={user?.uid ?? 'guest'} user={user} />
+}
+function Dashboard({ user }: { user: User | null }) {
+  const { data, status, error, commit, newAccount, start } = useJournal(user)
+  const [account, setAccount] = useState(false)
   const [today, setToday] = useState(localDay)
   const [page, setPage] = useState(0)
-  const [data, setData] = useState(load)
+
   const [modal, setModal] = useState<'settings' | 'new' | Habit | null>(null)
   const [quantity, setQuantity] = useState<{ habit: Habit; day: string } | null>(null)
-  const [error, setError] = useState('')
+
   const [reset, setReset] = useState(0)
   const close = () => {
     setModal(null)
@@ -60,21 +61,24 @@ function App() {
     function refresh() {
       setToday(localDay())
     }
-    function sync(e: StorageEvent) {
-      if (e.key === storageKey || !e.key) {
-        setData(load())
-        close()
-      }
-    }
     const id = setInterval(refresh, 30000)
     window.addEventListener('focus', refresh)
-    window.addEventListener('storage', sync)
+
     return () => {
       clearInterval(id)
       window.removeEventListener('focus', refresh)
-      window.removeEventListener('storage', sync)
     }
   }, [])
+  if (!data && user)
+    return (
+      <Welcome
+        key={String(newAccount)}
+        user={user}
+        newAccount={newAccount}
+        start={start}
+        error={error}
+      />
+    )
   if (!data)
     return (
       <main className="panel card">
@@ -87,13 +91,7 @@ function App() {
     )
   const { habits } = data
   function save(next: Journal) {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next))
-      setData(next)
-      setError('')
-    } catch {
-      setError('No se pudo guardar. Revisá el espacio disponible o los permisos del navegador.')
-    }
+    void commit(next)
     close()
   }
   function log(h: Habit, day: string) {
@@ -130,14 +128,17 @@ function App() {
               </button>
             ))}
           </nav>
-          <button
-            className="settings icon"
-            aria-label="Ajustes"
-            title="Ajustes"
-            onClick={() => setModal('settings')}
-          >
-            <Gear />
-          </button>
+          <div className="user-tools">
+            <AccountButton status={status} user={user} open={() => setAccount(true)} />
+            <button
+              className="settings icon"
+              aria-label="Ajustes"
+              title="Ajustes"
+              onClick={() => setModal('settings')}
+            >
+              <Gear />
+            </button>
+          </div>
         </div>
       </header>
       <main className="container">
@@ -173,6 +174,12 @@ function App() {
           </button>
         </footer>
       </main>
+      {account &&
+        (user ? (
+          <Account status={status} user={user} close={() => setAccount(false)} />
+        ) : (
+          <Login close={() => setAccount(false)} />
+        ))}
       {quantity && (
         <Quantity
           {...quantity}
@@ -189,6 +196,7 @@ function App() {
       )}
       {modal === 'settings' ? (
         <Settings
+          synced={!!user}
           data={data}
           today={today}
           close={close}
@@ -210,7 +218,9 @@ function App() {
               } else if (modal !== 'new')
                 save({
                   version: 1,
-                  habits: habits.flatMap((a) => (a.id === modal.id ? (h ? [h] : []) : [a])),
+                  habits: habits.flatMap((a) =>
+                    a.id === modal.id ? (h ? [{ ...h, done: a.done }] : []) : [a],
+                  ),
                 })
             }}
           />

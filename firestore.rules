@@ -1,0 +1,42 @@
+// users/{uid}/habits/{id}: una colección privada por cuenta de Firebase Auth.
+// La ruta fija el dueño. uid (string) es obligatorio e inmutable.
+// journal: versión 1 (int). Existe incluso cuando se borran todos los hábitos.
+// Otros documentos: profile (JSON string con nombre, ícono, color y reglas,
+// 1..64000 caracteres), position (int), done (mapa fecha ISO -> true o número).
+// El cliente valida el JSON y las entradas del mapa al leer y escribir.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+    function uidUnchanged() {
+      return request.resource.data.uid == request.auth.uid;
+    }
+    function uidNotModified() {
+      return resource.data.uid == request.resource.data.uid;
+    }
+    function isValidJournal(data) {
+      return data.keys().hasOnly(['uid','version']) && data.version == 1 && data.version is int;
+    }
+    function isValidHabit(data) {
+      return data.keys().hasOnly(['uid','profile','position','done'])
+        && data.profile is string && data.profile.size() > 0 && data.profile.size() <= 64000
+        && data.position is int && data.done is map && data.done.size() <= 40000;
+    }
+    function isValidEntry(id) {
+      return uidUnchanged() && (id == 'journal'
+        ? isValidJournal(request.resource.data)
+        : id.matches('[a-zA-Z0-9_-]{1,100}') && isValidHabit(request.resource.data));
+    }
+    match /users/{uid}/habits/{id} {
+      allow get, list: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidEntry(id);
+      allow update: if isOwner(uid) && uidNotModified() && isValidEntry(id);
+      allow delete: if id != 'journal' && isOwner(uid) && resource.data.uid == uid;
+    }
+  }
+}

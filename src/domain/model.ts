@@ -236,6 +236,8 @@ export function parseJournal(raw: string): Journal {
       h.color >= 8 ||
       typeof h.id !== 'string' ||
       !h.id ||
+      !/^[a-zA-Z0-9_-]{1,100}$/.test(h.id) ||
+      h.id === 'journal' ||
       ids.has(h.id) ||
       (h.pausedDays !== undefined &&
         (!Array.isArray(h.pausedDays) ||
