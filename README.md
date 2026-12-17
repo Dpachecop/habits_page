@@ -4,7 +4,7 @@
 
 Un registro personal de hábitos para escritorio y celular. Podés marcar una tarea o anotar cuánto hiciste, desde páginas leídas hasta kilómetros recorridos.
 
-> Las capturas muestran datos de ejemplo en el entorno de desarrollo con emuladores. Si no aparece **Iniciar sesión**, esa versión funciona en modo local. En ese caso los datos solo están en el navegador donde los registraste.
+> Las capturas muestran datos de ejemplo. Para ilustrar el inicio de sesión usamos los emuladores de Firebase. Si no aparece **Iniciar sesión**, esa versión funciona en modo local. En ese caso los datos solo están en el navegador donde los registraste.
 
 ![Semana de ejemplo con casillas, cantidades, barras de avance y rachas](docs/hoy.png)
 
@@ -74,7 +74,17 @@ Tocá el nombre del hábito o los tres puntos de su fila. Desplazate al final de
 
 ![Matriz diaria con metas cumplidas, parciales, pendientes y sin marca](docs/matriz.png)
 
-### 6. Instalar y hacer copias
+### 6. Elegir el tema
+
+Tocá el engranaje de arriba a la derecha y abrí **Ajustes → Apariencia**. Elegí **Oscuro** o **Claro** para mantener ese tema en toda la app, incluido el panel de Análisis. **Sistema** es la opción inicial y sigue los cambios del dispositivo, incluso si tenés programado el modo oscuro al anochecer.
+
+El cambio es inmediato. Cada navegador o instalación guarda su preferencia por separado, también sin conexión. Si cambiás de dispositivo, podés elegir otro tema sin modificar tus hábitos.
+
+| Ajustes de apariencia | Hábitos en modo oscuro |
+| --- | --- |
+| <img src="docs/apariencia.png" width="300" alt="Selector Claro, Oscuro y Sistema en Ajustes" /> | <img src="docs/modo-oscuro.png" width="300" alt="Progreso diario y hábitos en modo oscuro en el celular" /> |
+
+### 7. Instalar y hacer copias
 
 En Safari elegí **Compartir → Agregar a inicio**. En Chrome para Android, **⋮ → Instalar aplicación**. Después de la primera carga la aplicación puede abrirse sin conexión. Para iniciar sesión por primera vez o sincronizar necesitás internet.
 
