@@ -60,6 +60,21 @@ Tocá el nombre del hábito o los tres puntos de su fila. Desplazate al final de
 | --- | --- |
 | ![Mes y hábitos del día](docs/calendario.png) | ![Avance y detalle por hábito](docs/estadisticas.png) |
 
+#### Celebrar tu racha diaria
+
+Cuando marcás el último hábito de hoy en **Hoy** o **Calendario**, un brote celebra tu racha y te muestra los últimos siete días. Si tu última meta es de cantidad, la escena aparece al alcanzar o superar el objetivo. Después podés tocar **Hoy → Ver racha** para repetirla.
+
+La racha diaria suma los días en que cumpliste todas las metas programadas. Los días de descanso mantienen la racha sin sumar. Cada siete días completos, al brote le salen flores. Las llamas de cada fila siguen mostrando la racha individual de ese hábito.
+
+Corregir fechas anteriores actualiza el cálculo sin abrir la celebración. Si activás la opción de reducir movimiento del dispositivo, vas a ver la ilustración y el resultado sin animaciones.
+
+<details>
+<summary>Ver la animación de una racha de siete días</summary>
+
+<img src="docs/racha.webp" width="330" alt="Un brote salta, florece y saluda al completar siete días de racha" />
+
+</details>
+
 ### 5. Explorar el panel de análisis
 
 [Abrir Análisis](https://ritmo-habitos-zeta.vercel.app/#analisis) muestra el mismo registro en una vista más detallada. Elegí **Explorar ejemplo** para probarlo con datos ficticios de solo lectura. **Volver a mis datos** recupera tu vista sin cambiar ningún registro.
@@ -121,6 +136,7 @@ Para verificar la PWA, abrí el preview en localhost o el despliegue HTTPS, espe
 | [Aplicación](src/application/useJournal.ts) | Ciclo de sesión, suscripciones, migración inicial y estado de sincronización. |
 | [Infraestructura](src/infrastructure) | Adaptadores de almacenamiento local y Firebase Auth/Firestore. Un documento por hábito, con actualizaciones por fecha. |
 | [Análisis](src/analysis) | Panel, historial y gráficos calculados en el dispositivo con [reglas del dominio](src/domain/analysis.ts). |
+| [Celebración](src/celebration) | Ilustración SVG y animaciones en CSS. El [cálculo de la racha diaria](src/domain/celebration.ts) usa los registros existentes. La captura animada solo se usa en esta guía. |
 | [Interfaz](src/main.tsx) | Vistas de React para la rutina, el calendario, estadísticas, cuenta y ajustes. |
 
 ### Probar cuentas sin tocar producción
