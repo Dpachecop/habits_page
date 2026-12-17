@@ -53,7 +53,45 @@
   }
 }
 
-body.analytics-mode {
+:root.analytics-mode {
+  --lime: #226d46;
+  --cyan: #25669a;
+  --coral: #b44539;
+  --amber: #885b0f;
+  --base: #f3f6f8;
+  --surface: #fff;
+  --border: #dce4e8;
+  --dim: #526471;
+  --text: #17252e;
+  --soft-text: #394f5f;
+  --toolbar: #fff;
+  --control-hover: #e9eff3;
+  --on-lime: #fff;
+  --selected: #d5e1e8;
+  --example-bg: #e2f1fe;
+  --example-text: #23567f;
+  --example-border: #bbd8f0;
+  --example-button: #cce4fb;
+  --example-link: #174e7e;
+  --gridline: #d7e0e7;
+  --heat0: #eaf0f3;
+  --heat1: #cfebd1;
+  --heat2: #a3d9ac;
+  --heat3: #77bf8f;
+  --heat4: #4a9a6d;
+  --track-done: #3e9a68;
+  --track-miss: #d9685d;
+  --track-open: #8c9bad;
+  --matrix-blank: #edf1f4;
+  --matrix-done: #a2dfb0;
+  --matrix-miss: #ffd6d2;
+  --matrix-miss-icon: #a1372b;
+  --matrix-open: #cdd9e6;
+  --matrix-open-icon: #354e69;
+  background: var(--base);
+  min-height: 100vh;
+}
+:root.analytics-mode[data-theme='dark'] {
   --lime: #b8ef70;
   --cyan: #7abefa;
   --coral: #fd8e7d;
@@ -62,30 +100,47 @@ body.analytics-mode {
   --surface: #171c22;
   --border: #2a313a;
   --dim: #a0abb7;
-  --white: #f2f5f8;
-  background: var(--base);
-  min-height: 100vh;
-}
-html:has(body.analytics-mode) {
-  background: #0e1116;
+  --text: #f2f5f8;
+  --soft-text: #c8d1da;
+  --toolbar: #12161c;
+  --control-hover: #222930;
+  --on-lime: #1a2b11;
+  --selected: #323c46;
+  --example-bg: #1b2734;
+  --example-text: #b6d7f6;
+  --example-border: #2a435b;
+  --example-button: #263e54;
+  --example-link: #c9e3fd;
+  --gridline: #303842;
+  --heat0: #27313a;
+  --heat1: #305647;
+  --heat2: #407e56;
+  --heat3: #62ac66;
+  --heat4: #88d369;
+  --track-done: #97d469;
+  --track-miss: #dd7f73;
+  --track-open: #636e7d;
+  --matrix-blank: #242a32;
+  --matrix-done: #96d96e;
+  --matrix-miss: #6b3637;
+  --matrix-miss-icon: #ffa698;
+  --matrix-open: #4f5c6e;
+  --matrix-open-icon: #dde7f7;
 }
 .analytics-mode .container {
   width: min(1240px, 93%);
 }
 .analytics-mode header,
 .analytics-mode nav {
-  background: #12161c;
+  background: var(--toolbar);
   border-color: var(--border);
 }
 .analytics-mode .top {
   height: 69px;
 }
 .analytics-mode .brand {
-  color: var(--white);
+  color: var(--text);
   font-size: 29px;
-}
-.analytics-mode .brand img {
-  filter: brightness(1.65) saturate(0.87);
 }
 .analytics-mode .top nav button,
 .analytics-mode footer button,
@@ -95,20 +150,19 @@ html:has(body.analytics-mode) {
   border-color: var(--border);
 }
 .analytics-mode .top nav button[aria-current] {
-  background: #b8ef7014;
+  background: color-mix(in srgb, var(--lime) 9%, transparent);
   color: var(--lime);
 }
 .analytics-mode .top button:enabled:hover {
-  background: #222930;
-  color: var(--white);
+  background: var(--control-hover);
+  color: var(--text);
 }
 .analysis {
   display: grid;
   gap: 16px;
-  color: var(--white);
+  color: var(--text);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-  --soft-text: #c8d1da;
 }
 .analysis article {
   min-width: 0;
@@ -126,7 +180,7 @@ html:has(body.analytics-mode) {
   font-family: DM, system-ui, sans-serif;
   font-size: 36px;
   font-weight: 680;
-  color: var(--white);
+  color: var(--text);
   letter-spacing: -0.05em;
 }
 .analysis article h2:not(dialog h2) {
@@ -204,12 +258,11 @@ html:has(body.analytics-mode) {
   opacity: 0.45;
 }
 .analysis select {
-  color-scheme: dark;
   width: auto;
   max-width: 215px;
   text-overflow: ellipsis;
   background: var(--surface);
-  color: var(--white);
+  color: var(--text);
   border: 1px solid var(--border);
   border-radius: 10px;
   cursor: pointer;
@@ -256,21 +309,21 @@ html:has(body.analytics-mode) {
 }
 .a-picker button[aria-pressed='true'] {
   background: var(--lime);
-  color: #1a2b11;
+  color: var(--on-lime);
 }
 .a-example {
-  background: #1b2734;
-  color: #b6d7f6;
+  background: var(--example-bg);
+  color: var(--example-text);
   padding: 9px 15px;
-  border: 1px solid #2a435b;
+  border: 1px solid var(--example-border);
   border-radius: 11px;
   font-size: 13px;
 }
 .a-example button {
   padding: 6px 12px;
-  background: #263e54;
+  background: var(--example-button);
   font-size: 13px;
-  color: #c9e3fd;
+  color: var(--example-link);
   border-radius: 7px;
   flex-shrink: 0;
 }
@@ -389,7 +442,7 @@ html:has(body.analytics-mode) {
 .gridline {
   position: absolute;
   width: 100%;
-  border-top: 1px dashed #303842;
+  border-top: 1px dashed var(--gridline);
   pointer-events: none;
 }
 .gridline span {
@@ -518,7 +571,7 @@ html:has(body.analytics-mode) {
 }
 .a-weekdays > button div.has-data,
 .a-expected > button div {
-  background: #e88073;
+  background: var(--track-miss);
 }
 .a-weekdays i,
 .a-expected i,
@@ -546,8 +599,8 @@ html:has(body.analytics-mode) {
   padding-inline: 11px;
 }
 .a-hours button[aria-pressed='true'] {
-  background: #323c46;
-  color: var(--white);
+  background: var(--selected);
+  color: var(--text);
 }
 .a-expected {
   max-height: 197px;
@@ -587,26 +640,26 @@ html:has(body.analytics-mode) {
   display: block;
   height: 18px;
   border-radius: 4px;
-  background: #27313a;
+  background: var(--heat0);
 }
 .heat button:disabled {
   opacity: 1 !important;
 }
 .heat [data-heat='1'],
 .a-heat-note [data-heat='1'] {
-  background: #305647;
+  background: var(--heat1);
 }
 .heat [data-heat='2'],
 .a-heat-note [data-heat='2'] {
-  background: #407e56;
+  background: var(--heat2);
 }
 .heat [data-heat='3'],
 .a-heat-note [data-heat='3'] {
-  background: #62ac66;
+  background: var(--heat3);
 }
 .heat [data-heat='4'],
 .a-heat-note [data-heat='4'] {
-  background: #88d369;
+  background: var(--heat4);
 }
 .heat [data-heat='5'],
 .a-heat-note [data-heat='5'] {
@@ -659,7 +712,6 @@ html:has(body.analytics-mode) {
 }
 .a-name svg {
   width: 17px;
-  color: color-mix(in srgb, var(--tone) 60%, white);
 }
 .a-name small {
   display: block;
@@ -678,13 +730,13 @@ html:has(body.analytics-mode) {
   background: var(--border);
 }
 .a-track i[data-state='done'] {
-  background: #97d469;
+  background: var(--track-done);
 }
 .a-track i[data-state='miss'] {
-  background: #dd7f73;
+  background: var(--track-miss);
 }
 .a-track i[data-state='open'] {
-  background: #636e7d;
+  background: var(--track-open);
 }
 .a-rank-value i {
   height: 6px;
@@ -749,16 +801,16 @@ html:has(body.analytics-mode) {
   padding: 4px 9px;
 }
 .a-log em[data-state='miss'] {
-  background: #fa807615;
+  background: color-mix(in srgb, var(--coral) 9%, transparent);
   color: var(--coral);
 }
 .a-log em[data-state='done'],
 .a-chip {
-  background: #b8ef7015;
+  background: color-mix(in srgb, var(--lime) 9%, transparent);
   color: var(--lime);
 }
 .a-log em[data-state='partial'] {
-  background: #f8bf6015;
+  background: color-mix(in srgb, var(--amber) 9%, transparent);
   color: var(--amber);
 }
 .a-chip {
@@ -798,10 +850,10 @@ html:has(body.analytics-mode) {
   .a-pages button:enabled:hover,
   .a-dates button:enabled:hover,
   .a-expected button:hover {
-    background: #ffffff08;
+    background: color-mix(in srgb, var(--text) 5%, transparent);
   }
   .heat button:enabled:hover {
-    outline: 2px solid var(--white);
+    outline: 2px solid var(--text);
   }
   .a-tools button:enabled:hover,
   .a-example button:hover,
@@ -1250,7 +1302,7 @@ html:has(body.analytics-mode) {
 }
 .matrix-grid button,
 .matrix-grid i {
-  background: #242a32;
+  background: var(--matrix-blank);
   border-radius: 5px;
   min-width: 0;
   height: 26px;
@@ -1260,7 +1312,7 @@ html:has(body.analytics-mode) {
   stroke-width: 2.6;
 }
 .matrix-grid button:hover {
-  outline: 2px solid white;
+  outline: 2px solid var(--text);
 }
 .matrix-head span,
 .matrix-head button {
@@ -1290,11 +1342,11 @@ html:has(body.analytics-mode) {
   width: 10px;
   height: 10px;
   border-radius: 3px;
-  background: #242a32;
+  background: var(--matrix-blank);
   margin-right: 6px;
 }
 .a-matrix [data-state='done'] {
-  background: #96d96e;
+  background: var(--matrix-done);
   color: #163611;
 }
 .a-matrix [data-state='partial'] {
@@ -1302,12 +1354,12 @@ html:has(body.analytics-mode) {
   color: #54370e;
 }
 .a-matrix [data-state='miss'] {
-  background: #6b3637;
-  color: #ffa698;
+  background: var(--matrix-miss);
+  color: var(--matrix-miss-icon);
 }
 .a-matrix [data-state='open'] {
-  background: #4f5c6e;
-  color: #dde7f7;
+  background: var(--matrix-open);
+  color: var(--matrix-open-icon);
 }
 .a-log .a-chip {
   max-width: 100%;

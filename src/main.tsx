@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   CalendarDays,
@@ -53,14 +53,9 @@ function Dashboard({ user }: { user: User | null }) {
   const [today, setToday] = useState(localDay)
   const [page, setPage] = useState(location.hash === '#analisis' ? 3 : 0)
   const analysis = page === 3
-  useEffect(() => {
-    const theme = document.querySelector('meta[name=theme-color]')
-    document.body.classList.toggle('analytics-mode', analysis)
-    theme?.setAttribute('content', analysis ? '#0e1116' : '#f8f9f6')
-    return () => {
-      document.body.classList.remove('analytics-mode')
-      theme?.setAttribute('content', '#f8f9f6')
-    }
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('analytics-mode', analysis)
+    return () => document.documentElement.classList.remove('analytics-mode')
   }, [analysis])
   useEffect(() => {
     function navigate() {

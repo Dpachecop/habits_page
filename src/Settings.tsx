@@ -1,5 +1,14 @@
-import { useRef, useState } from 'react'
-import { ArchiveRestore, Download, FileSpreadsheet, HardDrive, Upload } from 'lucide-react'
+import { useRef, useState, useSyncExternalStore } from 'react'
+import {
+  ArchiveRestore,
+  Download,
+  FileSpreadsheet,
+  HardDrive,
+  Monitor,
+  Moon,
+  Sun,
+  Upload,
+} from 'lucide-react'
 import {
   goalAt,
   ruleAt,
@@ -11,6 +20,39 @@ import {
   type Journal,
 } from './domain/model'
 import { Badge, Modal } from './ui'
+
+const themes = [
+  { id: 'light', label: 'Claro', Icon: Sun },
+  { id: 'dark', label: 'Oscuro', Icon: Moon },
+  { id: 'system', label: 'Sistema', Icon: Monitor },
+] as const
+
+function Appearance() {
+  const { current, subscribe, select } = window.ritmoTheme
+  const theme = useSyncExternalStore(subscribe, current)
+  return (
+    <fieldset>
+      <legend>Apariencia</legend>
+      <div className="appearance">
+        {themes.map(({ id, label, Icon }) => (
+          <label key={id}>
+            <input
+              type="radio"
+              name="theme"
+              value={id}
+              checked={theme === id}
+              onChange={() => select(id)}
+            />
+            <span>
+              <Icon size={18} aria-hidden="true" />
+              {label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
 
 function download(name: string, text: string, type: string) {
   const a = document.createElement('a')
@@ -91,6 +133,7 @@ export function Settings({
     )
   return (
     <Modal title="Ajustes" close={close}>
+      {window.ritmoTheme && <Appearance />}
       <div className="notice">
         <HardDrive size={22} />
         <div>

@@ -21,7 +21,7 @@ function Banner({ habits, today }: { habits: Habit[]; today: string }) {
     <section className="banner" aria-label="Progreso de hoy">
       <div className="ring">
         <svg viewBox="0 0 110 110" aria-hidden="true">
-          <circle cx="55" cy="55" r="49" stroke="#ffffffad" />
+          <circle cx="55" cy="55" r="49" stroke="var(--ring-track)" />
           <circle
             cx="55"
             cy="55"
