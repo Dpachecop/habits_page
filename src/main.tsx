@@ -15,6 +15,7 @@ import {
   measure,
   localDay,
   longDate,
+  summary,
   toggle,
   type Habit,
   type Journal,
@@ -30,6 +31,8 @@ import { Calendar } from './Calendar'
 import { Settings } from './Settings'
 import './style.css'
 import { Analysis } from './analysis/Analysis'
+import { finishesToday } from './domain/celebration'
+import { Celebration } from './celebration/Celebration'
 
 const nav = [
   { label: 'Hoy', title: 'Mis hábitos', icon: CircleCheckBig },
@@ -69,6 +72,7 @@ function Dashboard({ user }: { user: User | null }) {
   const [modal, setModal] = useState<'settings' | 'new' | Habit | null>(null)
   const [quantity, setQuantity] = useState<{ habit: Habit; day: string } | null>(null)
 
+  const [celebrating, setCelebrating] = useState<string | null>(null)
   const [reset, setReset] = useState(0)
   const close = () => {
     setModal(null)
@@ -107,7 +111,9 @@ function Dashboard({ user }: { user: User | null }) {
       </main>
     )
   const { habits } = data
-  function save(next: Journal) {
+  function save(next: Journal, loggedDay?: string) {
+    const complete = loggedDay && finishesToday(habits, next.habits, loggedDay, today)
+    setCelebrating(complete ? today : null)
     void commit(next)
     close()
   }
@@ -117,7 +123,10 @@ function Dashboard({ user }: { user: User | null }) {
       setQuantity({ habit: h, day })
       return
     }
-    save({ version: 1, habits: habits.map((a) => (a.id === h.id ? toggle(a, day, today) : a)) })
+    save(
+      { version: 1, habits: habits.map((a) => (a.id === h.id ? toggle(a, day, today) : a)) },
+      day,
+    )
   }
   function go(n: number) {
     history.replaceState(
@@ -196,7 +205,7 @@ function Dashboard({ user }: { user: User | null }) {
               }
             />
           ) : page === 0 ? (
-            <Today {...props} create={() => setModal('new')} />
+            <Today {...props} create={() => setModal('new')} replay={() => setCelebrating(today)} />
           ) : page === 1 ? (
             <Calendar {...props} />
           ) : (
@@ -209,6 +218,9 @@ function Dashboard({ user }: { user: User | null }) {
           </button>
         </footer>
       </main>
+      {celebrating === today && !error && summary(habits, [today]).perfect > 0 && (
+        <Celebration habits={habits} today={today} close={() => setCelebrating(null)} />
+      )}
       {account &&
         (user ? (
           <Account status={status} user={user} close={() => setAccount(false)} />
@@ -220,12 +232,15 @@ function Dashboard({ user }: { user: User | null }) {
           {...quantity}
           close={close}
           save={(n) =>
-            save({
-              version: 1,
-              habits: habits.map((h) =>
-                h.id === quantity.habit.id ? measure(h, quantity.day, today, n) : h,
-              ),
-            })
+            save(
+              {
+                version: 1,
+                habits: habits.map((h) =>
+                  h.id === quantity.habit.id ? measure(h, quantity.day, today, n) : h,
+                ),
+              },
+              quantity.day,
+            )
           }
         />
       )}

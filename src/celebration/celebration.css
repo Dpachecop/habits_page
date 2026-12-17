@@ -1,0 +1,561 @@
+.banner .replay {
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--green);
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 650;
+}
+@media (max-width: 740px) {
+  .banner .replay {
+    margin-top: 7px;
+    font-size: 12px;
+  }
+}
+
+.celebration {
+  width: min(92%, 440px);
+  border-radius: 28px;
+  overscroll-behavior: contain;
+  text-align: center;
+  animation: victory-enter 0.36s cubic-bezier(0.24, 1.45, 0.52, 1);
+}
+.celebration::backdrop {
+  background: #0319128c;
+  backdrop-filter: blur(6px);
+  animation: victory-veil 0.25s ease-out;
+}
+.celebration-content {
+  position: relative;
+}
+.victory-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: var(--title);
+  background: color-mix(in srgb, var(--paper) 68%, transparent);
+  width: 35px;
+  height: 35px;
+}
+.celebration-copy {
+  padding: 4px clamp(18px, 6vw, 34px) 28px;
+}
+.victory-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--green);
+  font-weight: 780;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  animation: reveal-copy 0.32s 0.25s both;
+}
+.victory-label svg {
+  width: 16px;
+  height: 16px;
+  color: #eba432;
+  fill: #ffc858;
+}
+.celebration h2 {
+  font:
+    560 clamp(30px, 8.7vw, 44px)/1.3 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  color: var(--title);
+  margin: 4px 0;
+  animation: reveal-copy 0.32s 0.32s both;
+}
+.streak-counter {
+  display: inline-grid;
+  vertical-align: bottom;
+  overflow: hidden;
+  color: var(--green);
+  padding-inline: 0.04em;
+  font-weight: 680;
+  line-height: inherit;
+}
+.streak-counter span,
+.streak-counter::before {
+  grid-area: 1/1;
+}
+.streak-counter[data-previous]::before {
+  content: attr(data-previous);
+  transform: translateY(-105%);
+  animation: count-away 0.32s 0.66s backwards;
+}
+.streak-counter:not([data-previous]) span {
+  animation: day-pop 0.45s 0.32s backwards;
+}
+.streak-counter[data-previous] span {
+  animation: count-up 0.5s 0.66s cubic-bezier(0.25, 1.4, 0.42, 1) backwards;
+}
+.celebration p {
+  font-size: clamp(14px, 4vw, 16px);
+  animation: reveal-copy 0.32s 0.45s both;
+}
+.celebration ol {
+  list-style: none;
+  margin: 25px 0 30px;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+}
+.celebration li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  animation: reveal-copy 0.2s 0.56s both;
+}
+.celebration li span {
+  display: grid;
+  place-items: center;
+  width: clamp(27px, 8.5vw, 39px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 16px;
+  animation: day-pop 0.42s var(--delay) backwards;
+}
+.celebration li[data-state='incomplete'] span {
+  border: 1px dashed var(--placeholder);
+}
+.celebration li[data-state='complete'] span {
+  background: var(--light);
+  color: var(--green);
+}
+.celebration li[aria-current] {
+  color: var(--green);
+  font-weight: 800;
+}
+.celebration li[aria-current] span {
+  background: var(--green);
+  color: var(--on-green);
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px #ffc456;
+}
+.celebration li svg {
+  width: 56%;
+  height: auto;
+  stroke-width: 3;
+  stroke-dasharray: 22;
+  animation: draw-check 0.27s calc(var(--delay) + 0.17s) backwards;
+}
+.celebration .primary {
+  width: 100%;
+  font-size: 16px;
+  min-height: 49px;
+}
+
+.meadow {
+  display: block;
+  width: 100%;
+  --sky: #9dddcf;
+  --horizon: #fff5bf;
+  --glow: #fffbd0;
+  --far: #badab0;
+  --middle: #94c695;
+  --slope: #62ab78;
+  --hill: #9aca62;
+  --meadow: #559855;
+  --pine: #246853;
+  --star: #ffc040;
+  --cloud: 0.57;
+  --shine: 0.28;
+}
+:root[data-theme='dark'] .meadow {
+  --sky: #152946;
+  --horizon: #467f82;
+  --glow: #99f8d4;
+  --far: #366775;
+  --middle: #2e5764;
+  --slope: #337462;
+  --hill: #41805b;
+  --meadow: #235541;
+  --pine: #133d33;
+  --star: #ffe384;
+  --cloud: 0.1;
+  --shine: 0.1;
+}
+@media (max-height: 590px) {
+  .celebration {
+    width: min(93%, 344px);
+  }
+  .celebration h2 {
+    font-size: 29px;
+  }
+  .celebration ol {
+    margin: 12px 0 17px;
+  }
+  .celebration-copy {
+    padding: 0 20px 17px;
+  }
+  .celebration li span {
+    width: 29px;
+  }
+  .celebration p {
+    font-size: 14px;
+  }
+}
+@keyframes victory-enter {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.84);
+  }
+}
+@keyframes victory-veil {
+  from {
+    background: transparent;
+  }
+}
+@keyframes reveal-copy {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@keyframes count-away {
+  from {
+    transform: translateY(0);
+  }
+}
+@keyframes count-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes day-pop {
+  0% {
+    transform: scale(0.12);
+    opacity: 0;
+  }
+  64% {
+    transform: scale(1.18);
+  }
+}
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 22;
+  }
+}
+
+.clouds {
+  opacity: var(--cloud);
+  animation: drift-clouds 4s ease-out;
+}
+.seed-glow {
+  transform-origin: 220px 140px;
+  animation: dawn 1.4s ease-out;
+}
+.seed-rays {
+  transform-origin: 220px 144px;
+  opacity: var(--shine);
+  animation: rays 4.2s cubic-bezier(0.16, 0.64, 0.32, 1);
+}
+.far-hills {
+  animation: reveal-copy 0.55s ease-out;
+}
+.garden {
+  animation: rise-garden 0.76s cubic-bezier(0.3, 1.3, 0.48, 1);
+}
+.seed-ripple {
+  transform-origin: 220px 142px;
+  opacity: 0;
+  animation: ripple 0.77s 0.46s;
+}
+.glint {
+  fill: var(--star);
+  stroke: #fff5c1;
+  stroke-width: 1.4;
+  animation: twinkle 1.52s ease-in-out 2 backwards;
+}
+.petal {
+  opacity: 0;
+  animation: petal-travel var(--duration) var(--delay) ease-out;
+}
+.petal-arc {
+  animation: petal-arc var(--duration) var(--delay);
+}
+.petal-arc path {
+  animation: petal-spin var(--duration) var(--delay) linear;
+}
+@keyframes drift-clouds {
+  from {
+    transform: translateX(-28px);
+  }
+}
+@keyframes dawn {
+  0% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.1);
+  }
+}
+@keyframes rays {
+  from {
+    transform: rotate(-26deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: var(--shine);
+  }
+}
+@keyframes rise-garden {
+  from {
+    transform: translateY(70px);
+  }
+}
+@keyframes ripple {
+  0% {
+    transform: scale(0.26);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.68);
+    opacity: 0;
+  }
+}
+@keyframes twinkle {
+  0% {
+    transform: rotate(-48deg) scale(0);
+  }
+  34% {
+    transform: rotate(8deg) scale(1.3);
+  }
+  73% {
+    transform: rotate(0) scale(0.6);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes petal-travel {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  10%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--drift));
+    opacity: 0;
+  }
+}
+@keyframes petal-arc {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  38% {
+    transform: translateY(var(--lift));
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  100% {
+    transform: translateY(140px);
+  }
+}
+@keyframes petal-spin {
+  to {
+    transform: rotate(var(--spin));
+  }
+}
+
+.pod-jump {
+  transform-origin: 220px 216px;
+  animation:
+    sprout-jump 1.62s 0.12s both,
+    sprout-sway 1.24s 1.82s;
+}
+.pod-shadow {
+  transform-origin: 220px 217px;
+  animation: pod-shadow 1.62s 0.12s both;
+}
+.pod-crown {
+  transform-origin: 220px 93px;
+  animation: stem-spring 1.7s 0.12s backwards;
+}
+.pod-leaf-left {
+  transform-origin: 218px 85px;
+  animation: unfurl 0.68s 0.31s cubic-bezier(0.26, 1.65, 0.45, 1) backwards;
+}
+.pod-leaf-right {
+  transform-origin: 222px 76px;
+  animation: unfurl 0.65s 0.38s cubic-bezier(0.26, 1.65, 0.45, 1) backwards;
+}
+.pod-bloom {
+  transform-origin: 216px 77px;
+  animation: unfurl 0.68s 1.35s cubic-bezier(0.27, 1.65, 0.48, 1) backwards;
+}
+.pod-arm-left {
+  transform-origin: 165px 160px;
+  --swing: -75deg;
+  --cheer: 21deg;
+  animation: cheer 1.5s 0.12s backwards;
+}
+.pod-arm-right {
+  transform-origin: 275px 160px;
+  --swing: 75deg;
+  --cheer: -21deg;
+  animation:
+    cheer 1.5s 0.12s backwards,
+    wave 0.45s 1.86s 3;
+}
+.pod-foot-left {
+  transform-origin: 195px 194px;
+  --kick: 41deg;
+  animation: kick 1.62s 0.12s;
+}
+.pod-foot-right {
+  transform-origin: 245px 194px;
+  --kick: -41deg;
+  animation: kick 1.62s 0.12s;
+}
+.pod-blink {
+  transform-origin: 220px 143px;
+  animation:
+    blink 0.15s 0.4s,
+    blink 0.19s 2.24s,
+    blink 0.16s 3.55s;
+}
+.pod-smile {
+  transform-origin: 220px 155px;
+  animation: smile 0.76s 0.1s backwards;
+}
+@keyframes sprout-jump {
+  0% {
+    transform: scale(0.05);
+    opacity: 0;
+  }
+  17% {
+    transform: scale(0.94, 0.86);
+    opacity: 1;
+  }
+  24% {
+    transform: scale(1.07, 0.72);
+  }
+  32% {
+    transform: translateY(-17px) scale(0.96, 1.01) rotate(-4deg);
+  }
+  44% {
+    transform: translateY(-34px) scale(0.92) rotate(5deg);
+  }
+  60% {
+    transform: scale(1.09, 0.86);
+  }
+  70% {
+    transform: translateY(-12px) scale(0.97, 1.02) rotate(-3deg);
+  }
+  81% {
+    transform: scale(1.03, 0.97);
+  }
+  91% {
+    transform: scale(0.99, 1.01);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes pod-shadow {
+  0%,
+  44% {
+    transform: scale(0.6);
+    opacity: 0.09;
+  }
+  24%,
+  60% {
+    transform: scale(1.1);
+    opacity: 0.32;
+  }
+  70% {
+    transform: scale(0.88);
+    opacity: 0.16;
+  }
+}
+@keyframes stem-spring {
+  0% {
+    transform: scale(0);
+  }
+  25% {
+    transform: rotate(-16deg);
+  }
+  43% {
+    transform: rotate(6deg);
+  }
+  57% {
+    transform: rotate(-12deg);
+  }
+  68% {
+    transform: rotate(8deg);
+  }
+  83% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes unfurl {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes cheer {
+  0%,
+  22% {
+    transform: rotate(var(--swing));
+  }
+  42%,
+  79% {
+    transform: rotate(var(--cheer));
+  }
+  63% {
+    transform: none;
+  }
+}
+@keyframes kick {
+  26%,
+  57% {
+    transform: none;
+  }
+  42% {
+    transform: rotate(var(--kick));
+  }
+}
+@keyframes sprout-sway {
+  40%,
+  65% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes wave {
+  50% {
+    transform: rotate(-36deg);
+  }
+}
+@keyframes blink {
+  50% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes smile {
+  from {
+    transform: scale(0.48, 0.22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration::backdrop,
+  .streak-counter[data-previous]::before {
+    animation: none;
+  }
+}
